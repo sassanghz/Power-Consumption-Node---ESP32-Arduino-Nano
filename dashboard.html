@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Power Node Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    .card { border: 1px solid #ccc; padding: 1rem 1.5rem; border-radius: 8px; max-width: 400px; }
+    .value { font-size: 1.5rem; margin: 0.5rem 0; }
+    button { margin-right: 0.5rem; padding: 0.5rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Power Consumption Node</h1>
+  <div class="card">
+    <h2>Live Readings</h2>
+    <div class="value">Irms: <span id="irms">--</span> A</div>
+    <div class="value">Power: <span id="power">--</span> VA</div>
+    <div class="value">LED State: <span id="led_state">--</span></div>
+    <hr>
+    <h3>LED Control</h3>
+    <button id="btnOn">Turn LED ON</button>
+    <button id="btnOff">Turn LED OFF</button>
+    <button id="btnAuto">AUTO Mode</button>
+
+  </div>
+
+  <script type="module">
+    // Import Firebase SDK modules
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, update } 
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAv---u...",
+        authDomain: "soen422-power-node.firebaseapp.com",
+        databaseURL: "https://soen422-power-node-default-rtdb.firebaseio.com",
+        projectId: "soen422-power-node",
+        storageBucket: "soen422-power-node.appspot.com",
+        messagingSenderId: "971541899",
+        appId: "1:971541899:web:xxxxxxxxxxxx"
+    };
+
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const nodeRef = ref(db, "nodes/powerNode1");
+
+    const irmsSpan = document.getElementById("irms");
+    const powerSpan = document.getElementById("power");
+    const ledStateSpan = document.getElementById("led_state");
+
+    // Listen for data changes
+    onValue(nodeRef, (snapshot) => {
+      const data = snapshot.val() || {};
+      if (data.irms !== undefined)  irmsSpan.textContent  = data.irms.toFixed(3);
+      if (data.power !== undefined) powerSpan.textContent = data.power.toFixed(1);
+      if (data.led_state !== undefined) ledStateSpan.textContent = data.led_state;
+    });
+
+    // Button handlers for LED control
+    document.getElementById("btnOn").addEventListener("click", () => {
+      const cmdRef = ref(db, "nodes/powerNode1/led_cmd");
+      set(cmdRef, "ON");
+    });
+
+    document.getElementById("btnOff").addEventListener("click", () => {
+      const cmdRef = ref(db, "nodes/powerNode1/led_cmd");
+      set(cmdRef, "OFF");
+    });
+
+    document.getElementById("btnAuto").addEventListener("click", () => {
+        const cmdRef = ref(db, "nodes/powerNode1/led_cmd");
+        set(cmdRef, "AUTO");
+    });
+
+  </script>
+</body>
+</html>
